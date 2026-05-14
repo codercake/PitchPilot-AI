@@ -1,6 +1,6 @@
 # PitchPilot AI
 
-**AI-powered SaaS platform for freelancers and agencies** to generate proposals, craft business emails, manage invoices, track payments, and analyze business metrics.
+**an AI-powered SaaS platform for freelancers and agencies** to generate proposals, craft business emails, manage invoices, track payments and analyze business metrics.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
@@ -9,7 +9,7 @@
 
 ---
 
-## Features
+## features
 
 - **AI Proposal Generator** — Generate professional proposals with scope, deliverables, and pricing
 - **AI Email Generator** — Create follow-ups, payment reminders, cold outreach, and upsell emails
@@ -17,7 +17,7 @@
 - **Subscription Billing** — Free, Pro, and Team plans with Razorpay integration
 - **Analytics Dashboard** — Revenue charts, invoice tracking, AI usage metrics, and KPIs
 
-## Conprehensive Architecture
+## comprehensive architecture(tech-stack)
 
 ```
 pitchpilot-ai/
@@ -42,15 +42,13 @@ pitchpilot-ai/
 └── docker-compose.yml   # Full stack orchestration
 ```
 
-## Quick heads-up
+## quick heads-up
 
 ### Prerequisites
 
 - Docker & Docker Compose
 - Node.js 20+ (for local frontend dev)
 - Python 3.12+ (for local backend dev)
-
-### Using Docker (Recommended)
 
 ```bash
 # 1. Clone the repository
@@ -73,7 +71,7 @@ open http://localhost:3000
 
 ### local dev
 
-**Backend:**
+**server:**
 ```bash
 cd backend
 python -m venv .venv
@@ -82,7 +80,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-**Frontend:**
+**client:**
 ```bash
 cd frontend
 npm install
@@ -108,6 +106,6 @@ Once the backend is running, visit:
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
-## License
+## license
 
 MIT License — see [LICENSE](LICENSE) for details.
