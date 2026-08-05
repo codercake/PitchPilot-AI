@@ -5,10 +5,11 @@ Populates the database with sample data for development and testing.
 """
 
 import asyncio
+import json
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import async_session_factory, engine
@@ -101,7 +102,5 @@ async def seed_db():
     print("✨ Seeding complete!")
 
 if __name__ == "__main__":
-    import json
-    from sqlalchemy import func
     asyncio.run(seed_db())
     engine.dispose()

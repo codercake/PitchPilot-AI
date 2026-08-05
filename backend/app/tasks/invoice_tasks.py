@@ -96,9 +96,9 @@ def generate_invoice_pdf(invoice_id: str):
         for item in items:
             c.drawString(1.1 * inch, y, item['description'])
             c.drawRightString(width - 3.5 * inch, y, str(item['quantity']))
-            c.drawRightString(width - 2.5 * inch, y, f"{invoice.currency} {item['unit_price']:.2/f}")
+            c.drawRightString(width - 2.5 * inch, y, f"{invoice.currency} {item['unit_price']:.2f}")
             line_total = item['quantity'] * item['unit_price']
-            c.drawRightString(width - 1.1 * inch, y, f"{invoice.currency} {line_total:.2/f}")
+            c.drawRightString(width - 1.1 * inch, y, f"{invoice.currency} {line_total:.2f}")
             y -= 25
             
         # Totals
@@ -107,11 +107,11 @@ def generate_invoice_pdf(invoice_id: str):
         y -= 20
         c.setFont("Helvetica", 10)
         c.drawString(width - 3 * inch, y, "Subtotal")
-        c.drawRightString(width - 1.1 * inch, y, f"{invoice.currency} {invoice.subtotal:.2/f}")
-        
+        c.drawRightString(width - 1.1 * inch, y, f"{invoice.currency} {invoice.subtotal:.2f}")
+
         y -= 20
         c.drawString(width - 3 * inch, y, f"Tax ({invoice.tax_rate}%)")
-        c.drawRightString(width - 1.1 * inch, y, f"{invoice.currency} {invoice.tax_amount:.2/f}")
+        c.drawRightString(width - 1.1 * inch, y, f"{invoice.currency} {invoice.tax_amount:.2f}")
         
         y -= 25
         c.setFillColor(colors.HexColor("#6366f1"))
@@ -119,7 +119,7 @@ def generate_invoice_pdf(invoice_id: str):
         c.setFillColor(colors.white)
         c.setFont("Helvetica-Bold", 11)
         c.drawString(width - 3 * inch, y + 5, "TOTAL")
-        c.drawRightString(width - 1.1 * inch, y + 5, f"{invoice.currency} {invoice.total_amount:.2/f}")
+        c.drawRightString(width - 1.1 * inch, y + 5, f"{invoice.currency} {invoice.total_amount:.2f}")
         
         # Footer
         c.setFillColor(colors.black)

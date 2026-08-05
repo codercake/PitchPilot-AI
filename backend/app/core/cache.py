@@ -15,15 +15,27 @@ class CacheService:
         self.redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
 
     async def get(self, key: str) -> Optional[Any]:
-        data = await self.redis_client.get(key)
-        return json.loads(data) if data else None
+        """Return cached value, or None if Redis is unavailable (never raise)."""
+        try:
+            data = await self.redis_client.get(key)
+            return json.loads(data) if data else None
+        except Exception:
+            # Redis is down — degrade gracefully, treat as a cache miss.
+            return None
 
     async def set(self, key: str, value: Any, expire: int = 300):
         """Set a value in cache with a default expiration of 5 minutes."""
-        await self.redis_client.set(key, json.dumps(value), ex=expire)
+        try:
+            await self.redis_client.set(key, json.dumps(value), ex=expire)
+        except Exception:
+            # Redis is down — skip caching; the caller still returns real data.
+            pass
 
     async def delete(self, key: str):
-        await self.redis_client.delete(key)
+        try:
+            await self.redis_client.delete(key)
+        except Exception:
+            pass
 
 cache_service = CacheService()
 

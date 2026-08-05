@@ -14,6 +14,8 @@ greenlet==3.2.2
 # ===== Auth =====
 python-jose[cryptography]==3.4.0
 passlib[bcrypt]==1.7.4
+# passlib 1.7.4 is incompatible with bcrypt>=4.1 (removed __about__) on Python 3.13
+bcrypt<4.1
 python-multipart==0.0.20
 
 # ===== Redis & Celery =====
@@ -32,6 +34,8 @@ python-dotenv==1.1.0
 email-validator==2.2.0
 slowapi==0.1.9
 starlette-context==0.3.6
+# razorpay imports pkg_resources at import time; pin setuptools that still bundles it
+setuptools<81
 
 # ===== PDF =====
 reportlab==4.4.0
