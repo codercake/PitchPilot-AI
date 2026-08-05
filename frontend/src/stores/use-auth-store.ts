@@ -7,6 +7,7 @@ interface User {
   full_name: string;
   company_name?: string;
   role: string;
+  avatar_url?: string;
 }
 
 interface AuthState {
