@@ -29,6 +29,12 @@ class AIUsage(Base):
         nullable=False,
         index=True,
     )
+    org_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     feature: Mapped[str] = mapped_column(
         String(50),
         nullable=False,
@@ -77,6 +83,7 @@ class AIUsage(Base):
     __table_args__ = (
         Index("ix_ai_usages_user_feature", "user_id", "feature"),
         Index("ix_ai_usages_created_at", "created_at"),
+        Index("ix_ai_usages_org_id", "org_id"),
     )
 
     def __repr__(self) -> str:

@@ -8,9 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.core.database import get_db
-from app.core.deps import get_current_user
+from app.core.deps import get_current_org, get_current_user
+from app.core.scoping import organizational_scope
 from app.models.user import User
 from app.models.invoice import Invoice
+from app.models.organization import Organization
 from app.services.payment_service import payment_service
 
 router = APIRouter()
@@ -19,12 +21,18 @@ router = APIRouter()
 async def get_payment_link(
     invoice_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    org: Organization | None = Depends(get_current_org)
 ) -> Any:
     """
     Generate a Razorpay payment link for an invoice.
     """
-    result = await db.execute(select(Invoice).where(Invoice.id == invoice_id, Invoice.user_id == current_user.id))
+    result = await db.execute(
+        select(Invoice).where(
+            Invoice.id == invoice_id,
+            organizational_scope(Invoice, current_user, org),
+        )
+    )
     invoice = result.scalar_one_or_none()
     
     if not invoice:

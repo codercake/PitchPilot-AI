@@ -11,6 +11,8 @@ from app.models.invoice import Invoice
 from app.models.payment import Payment
 from app.models.ai_usage import AIUsage
 from app.models.generated_document import GeneratedDocument
+from app.models.organization import Organization, OrganizationMember, OrganizationRole
+from app.models.campaign import EmailCampaign, EmailMessage, CampaignType, CampaignStatus, EmailSendStatus
 
 __all__ = [
     "User",
@@ -19,4 +21,12 @@ __all__ = [
     "Payment",
     "AIUsage",
     "GeneratedDocument",
+    "Organization",
+    "OrganizationMember",
+    "OrganizationRole",
+    "EmailCampaign",
+    "EmailMessage",
+    "CampaignType",
+    "CampaignStatus",
+    "EmailSendStatus",
 ]

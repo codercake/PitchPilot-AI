@@ -29,6 +29,12 @@ class GeneratedDocument(Base):
         nullable=False,
         index=True,
     )
+    org_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     doc_type: Mapped[str] = mapped_column(
         String(50),
         nullable=False,
@@ -63,6 +69,7 @@ class GeneratedDocument(Base):
     __table_args__ = (
         Index("ix_generated_docs_user_type", "user_id", "doc_type"),
         Index("ix_generated_docs_created_at", "created_at"),
+        Index("ix_generated_docs_org_id", "org_id"),
     )
 
     def __repr__(self) -> str:

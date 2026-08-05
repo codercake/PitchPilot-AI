@@ -38,6 +38,12 @@ class Invoice(Base):
         nullable=False,
         index=True,
     )
+    org_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     invoice_number: Mapped[str] = mapped_column(
         String(50),
         unique=True,
@@ -132,6 +138,7 @@ class Invoice(Base):
     __table_args__ = (
         Index("ix_invoices_user_status", "user_id", "status"),
         Index("ix_invoices_due_date", "due_date"),
+        Index("ix_invoices_org_id", "org_id"),
     )
 
     def __repr__(self) -> str:
