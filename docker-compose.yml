@@ -87,6 +87,29 @@ services:
       --loglevel=info
       --concurrency=2
 
+  # ---- Celery Beat (scheduled automation) ----
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pitchpilot-celery-beat
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_HOST=postgres
+      - REDIS_HOST=redis
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      celery -A app.tasks.celery_app beat
+      --loglevel=info
+
   # ---- Frontend (Next.js) ----
   frontend:
     build:
