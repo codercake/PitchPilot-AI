@@ -6,12 +6,23 @@ business proposals and communications.
 """
 
 import json
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 from openai import AsyncOpenAI
 from app.core.config import get_settings
 
 settings = get_settings()
+
+
+def _extract_usage(response) -> Optional[Dict[str, int]]:
+    """Pull token counters out of an OpenAI response, if present."""
+    if response is not None and getattr(response, "usage", None) is not None:
+        return {
+            "prompt_tokens": response.usage.prompt_tokens or 0,
+            "completion_tokens": response.usage.completion_tokens or 0,
+            "total_tokens": response.usage.total_tokens or 0,
+        }
+    return None
 
 class AIService:
     def __init__(self):
@@ -26,9 +37,12 @@ class AIService:
         timeline: str, 
         tone: str,
         additional_details: Optional[str] = None
-    ) -> Dict:
+    ) -> Tuple[Dict, Optional[Dict[str, int]]]:
         """
         Generates a venture-grade business proposal using OpenAI GPT-4o.
+
+        Returns (proposal_dict, usage_dict) where usage_dict carries
+        prompt/completion/total token counts (None on mock fallback).
         """
         system_prompt = (
             "You are a world-class business architect and strategist. "
@@ -70,7 +84,7 @@ class AIService:
                 max_tokens=2500
             )
             content = response.choices[0].message.content
-            return json.loads(content)
+            return json.loads(content), _extract_usage(response)
         except Exception as e:
             if "insufficient_quota" in str(e).lower() or "429" in str(e):
                 print("⚠️ OpenAI Quota Exceeded. Returning high-quality mock proposal.")
@@ -83,18 +97,20 @@ class AIService:
                     "pricing_strategy": "Value-based pricing model designed to maximize ROI while maintaining elite delivery standards.",
                     "timeline_breakdown": "A lean 6-week sprint methodology focused on rapid deployment and iterative refinement.",
                     "conclusion": "We are poised to deliver a transformational result that aligns with your long-term capital goals."
-                }
+                }, None
             raise e
 
     async def generate_email(
         self, 
-        email_type: str, 
-        recipient_name: str, 
-        context: str, 
+        email_type: str,
+        recipient_name: str,
+        context: str,
         tone: str
-    ) -> str:
+    ) -> Tuple[str, Optional[Dict[str, int]]]:
         """
         Generates a high-precision business email.
+
+        Returns (email_text, usage_dict); usage_dict is None on mock fallback.
         """
         system_prompt = (
             f"You are an elite business communications expert. Generate a {email_type} email. "
@@ -117,11 +133,12 @@ class AIService:
                 ],
                 temperature=0.7
             )
-            return response.choices[0].message.content
+            content = response.choices[0].message.content
+            return content, _extract_usage(response)
         except Exception as e:
             if "insufficient_quota" in str(e).lower() or "429" in str(e):
                 print("⚠️ OpenAI Quota Exceeded. Returning mock email.")
-                return f"Subject: Proposal Follow-up: High-Impact Partnership\n\nDear {recipient_name},\n\nI hope this message finds you well. Following up on our recent strategic discussion regarding {context}, I wanted to emphasize our commitment to driving transformational results for your team.\n\nOur approach is engineered to ensure rapid deployment and operational excellence. Let's schedule a brief sync to finalize the execution roadmap.\n\nBest regards,\n\nConsole Lead @ PitchPilot AI"
+                return f"Subject: Proposal Follow-up: High-Impact Partnership\n\nDear {recipient_name},\n\nI hope this message finds you well. Following up on our recent strategic discussion regarding {context}, I wanted to emphasize our commitment to driving transformational results for your team.\n\nOur approach is engineered to ensure rapid deployment and operational excellence. Let's schedule a brief sync to finalize the execution roadmap.\n\nBest regards,\n\nConsole Lead @ PitchPilot AI", None
             raise e
 
 ai_service = AIService()
