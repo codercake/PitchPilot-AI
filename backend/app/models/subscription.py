@@ -28,6 +28,7 @@ class SubscriptionStatus(str, PyEnum):
     EXPIRED = "expired"
     PAST_DUE = "past_due"
     TRIALING = "trialing"
+    PAUSED = "paused"
 
 
 class Subscription(Base):
@@ -42,6 +43,12 @@ class Subscription(Base):
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
+    )
+    org_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=True,
         index=True,
     )
     plan: Mapped[str] = mapped_column(
@@ -109,6 +116,7 @@ class Subscription(Base):
     __table_args__ = (
         Index("ix_subscriptions_user_status", "user_id", "status"),
         Index("ix_subscriptions_razorpay_id", "razorpay_subscription_id"),
+        Index("ix_subscriptions_org_id", "org_id"),
     )
 
     def __repr__(self) -> str:

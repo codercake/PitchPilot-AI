@@ -44,7 +44,7 @@ class RazorpayService:
             "notes": {
                 "invoice_id": invoice_id
             },
-            "callback_url": f"{settings.NEXT_PUBLIC_APP_URL}/dashboard/invoices/{invoice_id}/success",
+            "callback_url": f"{settings.FRONTEND_APP_URL}/dashboard/invoices/{invoice_id}/success",
             "callback_method": "get"
         }
         
@@ -68,8 +68,23 @@ class RazorpayService:
                 "customer_email": customer_email
             }
         }
-        
+
         return self.client.subscription.create(data)
+
+    def cancel_subscription(self, subscription_id: str, at_cycle_end: bool = True) -> Dict[str, Any]:
+        """Cancel a recurring subscription (defaults to end of current cycle)."""
+        return self.client.subscription.cancel(
+            subscription_id,
+            at_cycle_end=at_cycle_end,
+        )
+
+    def pause_subscription(self, subscription_id: str) -> Dict[str, Any]:
+        """Pause a recurring subscription immediately."""
+        return self.client.subscription.pause(subscription_id, at="now")
+
+    def resume_subscription(self, subscription_id: str) -> Dict[str, Any]:
+        """Resume a paused subscription."""
+        return self.client.subscription.resume(subscription_id)
 
     def verify_webhook_signature(self, payload: bytes, signature: str) -> bool:
         """

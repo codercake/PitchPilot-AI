@@ -31,11 +31,28 @@ class Payment(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
-    invoice_id: Mapped[uuid.UUID] = mapped_column(
+    invoice_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("invoices.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
+    )
+    subscription_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("subscriptions.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    org_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    purpose: Mapped[Optional[str]] = mapped_column(
+        String(30),
+        nullable=True,
+        comment="one_time | subscription",
     )
     razorpay_payment_id: Mapped[Optional[str]] = mapped_column(
         String(255),
@@ -91,6 +108,7 @@ class Payment(Base):
     __table_args__ = (
         Index("ix_payments_razorpay_id", "razorpay_payment_id"),
         Index("ix_payments_status", "status"),
+        Index("ix_payments_org_id", "org_id"),
     )
 
     def __repr__(self) -> str:
