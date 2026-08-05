@@ -1,5 +1,4 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/request'
+import { NextResponse, NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
   // Get the access token from the cookies (usually safer than localStorage for middleware)
