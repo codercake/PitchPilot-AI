@@ -8,8 +8,18 @@ All settings are validated at startup; missing required vars cause immediate fai
 from functools import lru_cache
 from typing import List
 
-from pydantic import field_validator
+from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class RazorpayPlan(BaseModel):
+    """A single pricing tier definition (mirrors a Razorpay plan id)."""
+
+    name: str
+    plan_id: str
+    amount: float
+    currency: str = "INR"
+    billing_cycle: str = "monthly"
 
 
 class Settings(BaseSettings):
@@ -89,6 +99,50 @@ class Settings(BaseSettings):
     @property
     def CELERY_RESULT_BACKEND(self) -> str:
         return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/2"
+
+    # ---- Frontend / App ----
+    FRONTEND_APP_URL: str = "http://localhost:3000"
+    # (alias kept for backward-compat since payment_service references it)
+    NEXT_PUBLIC_APP_URL: str = "http://localhost:3000"
+
+    # ---- SMTP Email Sending ----
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_FROM_NAME: str = "PitchPilot AI"
+    SMTP_USE_TLS: bool = True
+    SMTP_USE_SSL: bool = False
+    EMAIL_SENDING_ENABLED: bool = True
+    FOLLOWUP_DAYS_DEFAULT: int = 3
+
+    # ---- Razorpay Plans (Free / Pro / Team) ----
+    # Override with real plan ids via env var RAZORPAY_PLANS='{"pro":{"plan_id":"...",...}}'
+    RAZORPAY_PLANS: dict[str, RazorpayPlan] = Field(
+        default_factory=lambda: {
+            "free": RazorpayPlan(name="Free", plan_id="", amount=0.0),
+            "pro": RazorpayPlan(name="Pro", plan_id="plan_pro_123", amount=999.0),
+            "team": RazorpayPlan(name="Team", plan_id="plan_team_456", amount=2499.0),
+        }
+    )
+
+    # ---- Rate Limiting ----
+    API_RATE_LIMIT_AI: str = "10/minute"
+
+    @field_validator("RAZORPAY_PLANS", mode="before")
+    @classmethod
+    def assemble_razorpay_plans(cls, v):
+        # Accept a JSON string from env; otherwise fall through to the default factory.
+        if isinstance(v, str):
+            import json
+
+            try:
+                raw = json.loads(v)
+                return {k: RazorpayPlan(**item) for k, item in raw.items()}
+            except (json.JSONDecodeError, TypeError):
+                return v
+        return v
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
